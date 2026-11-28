@@ -518,9 +518,23 @@ missing facts for confirmation.
 
 ## User commands and interaction
 
-The only command the user needs to remember is:
+The user can access all features through these commands. No terminal or coding knowledge is required.
 
-- `/jobsearch` --- search for new matching jobs and update the Excel tracker.
+| Command | Description |
+|---|---|
+| `/jobsearch` | Find new matching jobs and update the Excel tracker. |
+| `/jobsearch preferences` | Update salary, location, experience, positions and target fields. |
+| `/jobsearch resume` | Upload or replace the resume. |
+| `/jobsearch status` | View saved preferences and search configuration. |
+| `/jobsearch history` | View previous search activity. |
+| `/jobsearch help` | Display available commands and their usage. |
+
+**Interaction rules:**
+- `/jobsearch` is the primary command.
+- Users can update preferences whenever required.
+- Change only the preferences mentioned by the user.
+- Retain all other saved information.
+- Never require users to edit configuration files, JSON or Excel manually.
 
 Do not teach users subcommands or make them remember technical syntax. Handle other requests through ordinary language in the conversation. For example, if the user says "change my preferred locations", update the saved preferences after clarifying only what is necessary. If they ask for a cover letter, experience description or application kit, use the corresponding instructions below without requiring a special command. Never claim slash-command arguments are registered unless the platform supports them.
 

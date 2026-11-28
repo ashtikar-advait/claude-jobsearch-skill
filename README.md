@@ -6,8 +6,14 @@ Find relevant vacancies and track them in Excel. Set it up once; after that, jus
 
 ```mermaid
 flowchart LR
-    A[Install skill] --> B[Upload resume + set preferences] --> C[Excel tracker created] --> D[Type /jobsearch] --> E[Find and verify matching jobs] --> F[Update Excel tracker]
-    F -. Next time .-> D
+    A[Install Skill] --> B[Upload Resume]
+    B --> C[Set Preferences]
+    C --> D[Excel Tracker Created]
+    D --> E[/jobsearch]
+    E --> F[Find & Score Jobs]
+    F --> G[Update Excel]
+    G -. Next search .-> E
+    H[Update Preferences] -.-> E
 ```
 
 ## Get started
@@ -18,7 +24,20 @@ flowchart LR
 4. Start a chat, upload your resume and answer a few short questions.
 5. For every later search, type **`/jobsearch`**.
 
+## User commands and interaction
+
+The user can access all features through these commands. No terminal or coding knowledge is required.
+
 No terminal, coding or manual spreadsheet setup required.
+
+| Command | Description |
+|---|---|
+| `/jobsearch` | Find new matching jobs and update the Excel tracker. |
+| `/jobsearch preferences` | Update salary, location, experience, positions and target fields. |
+| `/jobsearch resume` | Upload or replace the resume. |
+| `/jobsearch status` | View saved preferences and search configuration. |
+| `/jobsearch history` | View previous search activity. |
+| `/jobsearch help` | Display available commands and their usage. |
 
 ## Your Excel tracker
 
