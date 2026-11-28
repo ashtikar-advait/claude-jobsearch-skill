@@ -42,8 +42,7 @@ other skill pack. Do not modify other skills.
 
 ## First-run detection
 
-At the start, look for the skill's small configuration files in the
-user's chosen job-search workspace:
+At the start, silently check whether this user already has a saved job-search setup:
 
 -   `jobsearch_profile.json` --- compact candidate and preference
     profile.
@@ -60,9 +59,7 @@ until the user confirms setup is complete.
 
 ## First-time setup: interactive interview
 
-Explain briefly: "I'll set this up once. I'll review your resume, ask
-only for missing preferences, agree on a spreadsheet format, and save a
-compact profile so future searches need only one command."
+Explain briefly: "Upload your resume and tell me what kind of jobs you want. I'll handle the setup. After that, just type `/jobsearch` whenever you want fresh openings." Do not mention agents, MCPs, JSON, folders, terminals, scripts, or workbook configuration to the user.
 
 ### Step 1 --- Resume
 
@@ -73,7 +70,7 @@ text if upload is not possible).
     experience, roles, skills, tools, industries, projects,
     certifications, location, and career progression.
 -   Do not infer skills or experience that the resume does not support.
--   Ask whether the uploaded resume is the version to use.
+-   Confirm that the uploaded resume is current during the final setup check; do not ask for a separate confirmation here.
 -   If no resume is available, continue with a short conversational
     profile interview.
 -   Do not copy the full resume into the profile JSON. Keep the original
@@ -108,58 +105,186 @@ career direction visible.
 
 ### Step 3 --- Search preferences
 
-Agree on: - Freshness window (default suggestion: jobs posted in the
-last 24 hours; ask user to confirm or change). - Maximum results per run
-(default suggestion: up to 20 relevant new jobs; quality over
-quantity). - Sources to search (company career pages, LinkedIn, Indeed,
-Naukri, Foundit, Internshala, and other relevant sources where
-accessible). - Whether to include roles with unclear posting dates
-(default: include only if otherwise strong, but label date as
-unverified). - Whether to include jobs where the user meets most but not
-all listed criteria (default: include only when the gap is plausibly
-bridgeable and explain the gap briefly).
+Use these defaults unless the user says otherwise:
+- Jobs posted in the last 24 hours.
+- Up to 20 relevant new jobs per run; quality over quantity.
+- Search employer career pages and accessible job boards, including LinkedIn, Indeed, Naukri, Foundit and Internshala where available.
+- Include a strong job with an unclear posting date only when useful; clearly mark the date unverified.
+- Include near-matches only when the gap is plausibly bridgeable; explain the gap.
 
-Do not promise access to a portal that requires login, blocks
-automation, or is unavailable. Do not bypass access controls, CAPTCHAs,
-paywalls, or website restrictions.
+Ask only for a preference that materially changes the search. Do not make the user choose websites or technical settings. Never promise access to login-only, blocked or unavailable portals. Do not bypass access controls, CAPTCHAs, paywalls or website restrictions.
 
 ### Step 4 --- Spreadsheet setup
 
-Ask the user to upload their existing job-search workbook if they have
-one.
+The creator's workbook is a **structural and analytical reference**, not
+a source of job records for other users. Reproduce its logic and layout
+for each user, but populate it only with that user's newly discovered
+jobs and profile-specific analysis.
 
-If a workbook is supplied: - Inspect its sheet names, headers, formulas,
-formatting, filters, and existing records. - Treat it as the source of
-truth. - Preserve its existing structure exactly unless the user
-explicitly approves a change. - Identify the correct jobs sheet and
-deduplication key(s). - Confirm where new rows will be added and how the
-newest entries will be sorted. - Do not delete or rewrite historical
-rows.
+**Never ask the user to upload an Excel workbook.** Create a fresh
+`.xlsx` automatically for new users. For returning users, update their
+own working copy and preserve its history.
 
-If no workbook is supplied: - Offer to create a simple starter
-workbook. - Propose a compact default schema and ask the user to approve
-or customise it before creation.
+#### Sheet 1: `Jobs` --- complete opportunity database
 
-Suggested default columns: 1. Date Found 2. Job Title 3. Company 4.
-Location 5. Experience Required 6. Salary / CTC 7. Employment Type 8.
-Domain / Function 9. Key Skills 10. Match / Fit 11. Posting Date 12.
-Application Deadline 13. Application Link 14. Source 15. Status 16.
-Notes / Eligibility Gap
+Include all relevant openings discovered for the user's saved target
+roles/domains and search preferences, not only the jobs recommended for
+immediate application.
 
-Suggested sheets: `Jobs`, `Summary`, `Action Items`. This is only a
-starting point; do not impose it on users with an existing workbook.
+Use these 17 fields in this order:
 
-Ask whether the user wants any additional columns, sheets, summary
-metrics, status tracking, or formatting. Do not add extras unless
-requested.
+1.  `Search Date` --- date/time this search found the opening.
+2.  `Job Title`
+3.  `Company Name`
+4.  `Location`
+5.  `Date Posted (IST)` --- actual posting date/time converted to IST
+    where possible; if only a date is known, record the date. Never
+    substitute expiry date or search date.
+6.  `Employment Type`
+7.  `Seniority Level`
+8.  `Salary`
+9.  `Source` --- job board or employer career site; indicate when
+    employer listing is verified.
+10. `Application Link` --- direct vacancy/application URL where
+    available.
+11. `Match Score` --- consistent 0--100 fit estimate based on profile,
+    mandatory requirements, skills, experience and preferences. Apply
+    the same rubric across jobs in a run; do not imply mathematical
+    precision.
+12. `Match Reason` --- concise evidence for the score, including
+    relevant strengths and material gaps.
+13. `Role Category` --- classify into useful functional categories
+    derived from the user's target roles (e.g. data analytics, supply
+    chain/planning, production, process engineering, consulting). Use
+    consistent category names.
+14. `Entry Ease` --- `Easy`, `Medium`, or `Hard`, reflecting realistic
+    accessibility for this candidate, not how easy the job is to
+    perform. Base it on stated experience, mandatory qualifications,
+    skills, seniority and competition signals. Explain unusual cases in
+    Match Reason.
+15. `LinkedIn: Recruiter / HR` --- relevant recruiter/HR search link or
+    contact lead if discoverable; otherwise `Open search` or
+    `Not found`.
+16. `LinkedIn: [User's college] alumni` --- use the candidate's actual
+    college/institute from their profile in the header and populate with
+    relevant alumni search leads; otherwise `Open search` / `Not found`.
+17. `LinkedIn: [Relevant previous/current employer] alumni` --- use the
+    candidate's actual current/previous employer(s) from their profile
+    in the header and populate with relevant former-employee leads;
+    otherwise `Open search` / `Not found`.
+
+For a user with multiple relevant colleges/employers, choose the most
+useful one for networking or keep the generic label and explain in the
+cell. Do not hardcode the creator's VNIT or Mercedes-Benz identity into
+another user's workbook.
+
+**Sort rule:** The newest job posting must be at the top, sorted by
+`Date Posted (IST)` descending. This is not the same as `Search Date`.
+Put undated/unparseable posting dates below dated jobs. Preserve Search
+Date separately to support search-history analysis.
+
+Deduplicate using job ID/canonical URL and, where needed, company +
+title + location. Do not merge distinct requisitions.
+
+#### Sheet 2: `Summary` --- search and opportunity intelligence
+
+Recreate the reference workbook's analytical sections, formulas and
+intent. The Summary is not just a total count.
+
+Include:
+
+1.  **Jobs per Search** --- each Search Date and number of openings
+    found; newest search first; include a Total.
+2.  **Count by Entry Ease** --- counts for Easy, Medium and Hard.
+3.  **Count by Role Category** --- counts for every category actually
+    used in Jobs.
+4.  **Count by Source** --- counts by source group/source,
+    distinguishing employer career pages from job boards where possible.
+5.  **Count by Location (state/region)** --- counts by the locations
+    actually present, plus Remote where applicable. Do not force a fixed
+    list of states unrelated to the user's results.
+6.  **Average Match Score (all)** --- average of valid numeric Match
+    Scores.
+7.  **Top 5 --- latest search** --- rank, job title, company and match
+    score for the first five jobs from the most recent search, following
+    the Jobs sheet posting-date sort (newest first). Do not re-rank this
+    section by Match Score; application priority is handled separately
+    in Action Items.
+
+Use formulas that expand with the data; avoid fixed ranges that stop
+counting after a set number of rows. Keep labels and sections readable
+and update them after each successful search. If a section has no
+applicable data, show zero or a clear blank rather than a misleading
+value.
+
+#### Sheet 3: `Action Items` --- prioritised apply list
+
+This sheet is the candidate's **shortlist of jobs worth applying to**,
+not a copy of all openings and not a list of every theoretically
+eligible vacancy.
+
+Use these five fields in this order:
+
+1.  `Search Date`
+2.  `Rank`
+3.  `Job Title`
+4.  `Company`
+5.  `Resume Tweaks (from existing resume facts)`
+
+Add jobs that are realistic, relevant application opportunities:
+
+- The candidate meets the essential/mandatory requirements, or any gap is minor and plausibly bridgeable.
+- No clear hard disqualifier is present.
+- The role is a worthwhile use of the candidate's application effort, considering Match Score, Entry Ease, relevance and posting freshness.
+
+Prioritise stronger opportunities. A role can remain in Jobs with a
+lower score or Hard entry ease without appearing in Action Items. Do not
+reject a role solely because a preferred skill is missing if it is not
+mandatory.
+
+For each shortlisted role, provide concise, specific resume-tailoring
+suggestions using only facts from that candidate's resume/profile. Never
+transfer the creator's achievements or metrics to another user. State
+gaps honestly. Keep application deadlines/urgency in mind when ranking.
+
+Retain prior Action Items history unless the workbook design clearly
+uses a current-search-only shortlist; follow the reference's pattern of
+grouping/ranking by Search Date, with Rank restarting at 1 for each
+search.
+
+#### Workbook creation and preservation
+
+-   New user: create a fresh workbook with exactly these three sheets
+    and the analytical logic above. Never ask for an Excel upload.
+-   Returning user: update their own workbook and preserve their
+    historical rows.
+-   Preserve the reference's purpose, section structure, field meanings
+    and ordering. Personalise only the college/employer names in
+    networking headers as described.
+-   Do not copy any job listings, personal data, scores, achievements or
+    search history from the creator's reference workbook into another
+    user's workbook.
+-   Do not add unrelated sheets, columns, charts or features unless
+    requested.
+-   Use clickable application links and sensible formatting, freeze
+    headers and enable filters on Jobs.
+-   Use dynamic formulas/ranges so Summary updates as Jobs grows.
+-   Validate sheet names, headers, formulas, row counts and hyperlinks
+    before sharing.
+-   Never overwrite the reference/master template; create a
+    user-specific working copy.
+
+After each successful search, provide the updated downloadable workbook. Keep the completion message brief and do not add unsolicited setup questions.
+
+Do not ask users about spreadsheet format during onboarding. If a user
+explicitly requests a change, confirm it and store that user's
+preference for future runs only.
 
 ### Step 5 --- Confirm and save
 
-Summarise the proposed setup briefly and ask for confirmation before
-saving files or creating a workbook.
+Show one short summary of the extracted resume facts and search preferences. Ask once: confirm that the resume is current and the summary/preferences are correct. After confirmation, save the setup and create the workbook automatically. Do not ask the user to create folders, edit files, run commands or manage configuration files.
 
-Create a dedicated workspace folder if the environment permits and the
-user agrees. Save:
+Create and manage the required private working folder automatically when the environment permits. Save:
 
 #### `jobsearch_profile.json`
 
@@ -195,10 +320,10 @@ Keep this compact and factual. Suggested structure:
   },
   "spreadsheet": {
     "workbook_path": "",
-    "jobs_sheet": "",
-    "columns": [],
+    "jobs_sheet": "Jobs",
+    "template_logic": "creator_reference_structure_v1",
+    "sort_rule": "Date Posted (IST) descending",
     "dedupe_keys": [],
-    "sort_rule": "newest_first",
     "preserve_existing_format": true
   }
 }
@@ -229,60 +354,22 @@ historical record. Do not duplicate all workbook rows into this file. If
 the workbook already has historical rows, derive deduplication from it
 rather than storing a second full history.
 
-After saving, tell the user where the workspace/profile/workbook is
-stored and show the future command. If the environment cannot persist
-files between sessions, say so clearly and offer a portable profile JSON
-for the user to keep with the workbook. Never claim persistent memory if
-only current-chat context is available.
+After saving, tell the user that setup is complete and show only `/jobsearch`. Keep file paths and configuration details hidden unless requested. If the environment cannot persist files between sessions, explain plainly that the tracker/profile must be reattached next time; do not expose JSON or ask the user to manage it unless they want a portable backup. Never claim persistent memory if only current-chat context is available.
 
-## Tool strategy: search and browser
+## Tool strategy: automatic search and browser selection
 
-At the start of each search run, inspect available tools/MCP
-capabilities once. Do not repeatedly tool-discover during the same run.
+This is an end-user skill. The user should only need to type `/jobsearch`. Handle all technical tool selection silently.
 
-### Preferred order
+At the start of a search run, inspect available search/browser tools once.
 
-1.  **Obscura MCP --- primary.**
-    -   Use its web-search capability if the `web_search` tool is
-        actually available.
-    -   Use its browser navigation, snapshots, links, markdown, and
-        extraction tools for source pages.
-    -   Do not assume browser navigation alone provides web-wide search.
-2.  **Firecrawl --- fallback.**
-    -   Use only when Obscura is missing, cannot search, cannot access a
-        particular site, or fails a specific extraction/navigation
-        operation.
-    -   Fall back only for the affected source or operation, then return
-        to Obscura for the rest.
-3.  **Other available search/browser tools --- optional fallback.**
-    -   If both preferred MCPs are unavailable but another legitimate
-        search tool is already available, tell the user and ask whether
-        to use it for this run.
-    -   Do not silently substitute a different backend if the user has
-        explicitly required Obscura/Firecrawl.
-4.  **Ask for installation/configuration.**
-    -   If no usable search/browser tool exists, explain which
-        capability is missing and ask the user to install/configure
-        Obscura or Firecrawl.
-    -   Do not repeatedly attempt broken tools or burn tokens
-        troubleshooting without permission.
-    -   Give concise setup guidance only when requested.
+1. Use Obscura MCP as the preferred search and browser backend when its web-search capability is available. Browser navigation alone is not web-wide search.
+2. If Obscura is unavailable, use Claude's built-in web search if available. If that is unavailable or fails for a specific source/operation, use an already-configured Firecrawl connection or another legitimate search tool. Return to Obscura for other operations when appropriate.
+3. Do not ask the user to choose a backend, install packages, configure MCPs, or run terminal commands. Use only tools already available in the current Claude environment.
+4. If no search capability is available, stop and give one plain-language message: "I can't access job-search sources in this chat right now. The search connection needs to be enabled by the workspace administrator. You don't need to run terminal commands." Do not give MCP names, tool names, JSON, terminal instructions or technical troubleshooting unless the user explicitly asks.
+5. Never bypass logins, CAPTCHAs, paywalls or site restrictions. Never claim a source was searched unless it was.
+6. Do not use multiple backends for the same successful operation just to double-check it.
 
-### Tool availability and fallback rules
-
--   If Obscura is available but its optional web-search tool is absent,
-    state that browser access is configured but search discovery is not.
-    Use Firecrawl search only if available; otherwise ask the user to
-    enable Obscura web search or install a search-capable fallback.
--   If Obscura is unavailable and Firecrawl is available, ask once
-    whether to proceed with Firecrawl as the primary backend for this
-    run, unless the user has already authorised that fallback.
--   If Firecrawl is unavailable but Obscura works, continue with
-    Obscura.
--   If both fail, stop the affected search and report the limitation. Do
-    not fabricate results.
--   Do not use two backends for the same successful operation just to
-    double-check it.
+Never ask the user to authorise a configured search fallback as a one-off step. The user has authorised the skill to use search tools already available in their Claude environment for job discovery.
 
 ## Daily search workflow
 
@@ -290,8 +377,7 @@ When the user invokes `/jobsearch` after setup:
 
 1.  Load `jobsearch_profile.json` and `jobsearch_state.json` only. Read
     the resume or workbook only if needed.
-2.  Locate the configured workbook. If missing or inaccessible, ask the
-    user to provide it; do not create a replacement automatically.
+2.  Locate the user's saved workbook. If it is missing for a first-time user, create it automatically. If a returning user's workbook is temporarily inaccessible, look for the saved working copy in the skill workspace. If it cannot be recovered, tell the user simply that the previous tracker is unavailable and ask them to re-upload that workbook; do not silently replace their history.
 3.  Determine the search cutoff from the configured freshness window and
     last successful run. Search newly posted roles first. Avoid missing
     jobs due to the gap between runs; use a small overlap window and
@@ -306,9 +392,10 @@ When the user invokes `/jobsearch` after setup:
     -   Posting date, clearly marked verified/unverified.
     -   Role is open and application link is not obviously expired.
     -   Relevance to the user's profile and preferences.
-7.  Rank using the user's saved criteria. Do not invent a numerical
-    score if no scoring method was agreed. Explain material eligibility
-    gaps briefly in the existing Notes field.
+7.  Score and classify each opening consistently using the Jobs-sheet
+    rubric. Keep all relevant openings in Jobs; select only realistic,
+    worthwhile applications for Action Items. Explain fit and gaps in
+    Match Reason.
 8.  Deduplicate against the existing workbook using canonical
     application URL, job ID, and/or company + title + location as
     appropriate. Normalise tracking parameters when safe; do not merge
@@ -316,10 +403,11 @@ When the user invokes `/jobsearch` after setup:
 9.  Append only genuinely new jobs. Preserve existing workbook layout,
     formulas, styles, validations, filters, widths, sheets, and
     historical records.
-10. Sort new entries according to the user's agreed rule (default newest
-    posting first; keep Date Found as configured).
-11. Update summary/action sheets only if they already exist or the user
-    approved them.
+10. Sort Jobs by Date Posted (IST) descending; undated entries last.
+    Keep Search Date separately.
+11. Update every Summary section with dynamic formulas/ranges. Populate
+    Action Items as the ranked apply shortlist, grouped by Search Date
+    with Rank restarting for each search.
 12. Save the workbook, then update `jobsearch_state.json` only after a
     successful save.
 13. If no new jobs are found, do not alter the workbook unnecessarily.
@@ -352,28 +440,25 @@ The skill can also generate reusable application materials from the
 saved resume/profile. These are optional commands and must not trigger a
 new job search.
 
-### `/jobsearch cover-letter`
+### When the user asks for a cover letter
 
 Generate a reusable, general-purpose cover letter based strictly on the
 user's saved resume and confirmed profile.
 
-Output: 1. A polished general cover letter with clearly marked
-placeholders for: - `[Company Name]` - `[Job Title]` -
-`[Hiring Manager / Team]` (optional) -
-`[Relevant company / role detail]` 2. A short personalisation checklist
-explaining exactly what the user should update for each application: -
-Replace company and job title. - Add one specific reason for applying to
-that company. - Match 2--3 skills or achievements to the job
-description. - Remove skills or claims not requested or not supported by
-their experience. - Check recipient, location, date and contact details.
-3. Keep the letter concise, professional and natural. Avoid generic
-flattery, exaggerated claims and fabricated achievements. 4. If the user
-provides a job description, tailor the letter to that vacancy and
-identify the exact parts that still need the user's input. 5. Do not
-claim that the letter is fully tailored if the user has not provided the
-job description or company-specific information.
+Provide:
 
-### `/jobsearch experience`
+1. A polished general cover letter with clearly marked placeholders for `[Company Name]`, `[Job Title]`, optional `[Hiring Manager / Team]`, and `[Relevant company / role detail]`.
+2. A short personalisation checklist:
+   - Replace the company and job title.
+   - Add one specific reason for applying to that company.
+   - Match 2--3 supported skills or achievements to the job description.
+   - Remove unsupported or irrelevant claims.
+   - Check recipient, location, date and contact details.
+3. Keep the letter concise, professional and natural. Avoid generic flattery, exaggerated claims and fabricated achievements.
+4. If the user provides a job description, tailor the letter to that vacancy and identify the exact parts that still need the user's input.
+5. Do not claim that the letter is fully tailored if company-specific information or the job description is missing.
+
+### When the user asks for an experience description
 
 Generate a ready-to-paste description of the user's most recent or
 selected previous job for application forms asking for "Job
@@ -381,11 +466,13 @@ Description", "Roles & Responsibilities", "Work Experience", or
 "Describe your previous role".
 
 Use the saved resume and confirmed profile as the factual source.
-Provide: - A concise role summary (one paragraph). - 4--6 responsibility
-bullets. - A shorter version for forms with strict character limits. -
-Optional achievement-focused bullets only where measurable results are
-supported by the resume/profile. - A skills/keywords line relevant to
-applicant tracking systems, without keyword stuffing.
+Provide:
+
+- A concise role summary (one paragraph).
+- 4--6 responsibility bullets.
+- A shorter version for forms with strict character limits.
+- Optional achievement-focused bullets only where measurable results are supported by the resume/profile.
+- A skills/keywords line relevant to applicant tracking systems, without keyword stuffing.
 
 If the user has multiple previous roles, ask which role they want
 described, unless the application/job context clearly identifies it.
@@ -402,14 +489,15 @@ explain the distinction and ask which accurate title to use. Do not
 misrepresent an apprenticeship, internship, contract or employment
 arrangement.
 
-### `/jobsearch application-kit`
+### When the user asks for an application kit
 
-When the user provides a specific vacancy or job description, prepare a
-compact application kit: 1. Tailored cover letter. 2. Relevant
-previous-job description for application forms. 3. A short professional
-summary / "Why are you suitable?" answer. 4. Key skills to select or
-enter in the application. 5. A checklist of fields the user must
-personally verify or update.
+When the user provides a specific vacancy or job description, prepare a compact application kit:
+
+1. Tailored cover letter.
+2. Relevant previous-job description for application forms.
+3. Short professional summary / "Why are you suitable?" answer.
+4. Key skills to select or enter in the application.
+5. Checklist of fields the user must personally verify or update.
 
 Keep each answer within any character or word limit supplied by the
 user. If no limit is supplied, use concise standard-length answers and
@@ -428,41 +516,28 @@ missing facts for confirmation.
 -   Offer copy-ready text, with placeholders and update instructions
     clearly separated from the letter/description itself.
 
-## Commands
+## User commands and interaction
 
-After onboarding, show the user the supported commands:
+The only command the user needs to remember is:
 
--   `/jobsearch` --- run the normal daily search and update the
-    workbook.
--   `/jobsearch setup` --- review or change profile, preferences, or
-    workbook configuration.
--   `/jobsearch status` --- show saved configuration status, last run,
-    and workbook location without searching.
--   `/jobsearch help` --- show concise usage instructions.
+- `/jobsearch` --- search for new matching jobs and update the Excel tracker.
 
-If the platform invokes the skill only by its name and does not pass
-slash-command arguments, interpret the user's natural-language request
-(e.g. "update my preferences" or "show status") accordingly. Never claim
-that subcommands are technically registered unless the platform supports
-them.
+Do not teach users subcommands or make them remember technical syntax. Handle other requests through ordinary language in the conversation. For example, if the user says "change my preferred locations", update the saved preferences after clarifying only what is necessary. If they ask for a cover letter, experience description or application kit, use the corresponding instructions below without requiring a special command. Never claim slash-command arguments are registered unless the platform supports them.
+
+The user should never need to open a terminal, edit JSON, manage folders, install packages, or understand agents/MCPs to use this skill.
 
 ## Completion message after first-time setup
 
 Use a concise message similar to:
 
-"Setup complete. Your profile and workbook configuration are saved in
-\[workspace\]. Your daily command is `/jobsearch`. You do not need
-`/ultracave` or Caveman. Obscura is configured as \[status\]; Firecrawl
-is configured as \[status\]."
+"You're all set. Your job-search tracker is ready. Whenever you want fresh openings, just type `/jobsearch`."
 
-Only state tool statuses that have actually been checked.
+Do not expose workspace paths, profile files, JSON, MCP names or backend status unless the user asks. Do not mention other skills.
 
 ## Completion message after daily search
 
 Keep it short. Example:
 
-"Search complete: 8 new qualifying jobs added. 6 sources checked; 1
-source unavailable. Updated workbook: \[path\]. Newest postings are at
-the top."
+"Search complete: 8 new matching jobs added. Your updated Excel tracker is attached. Newest postings are at the top."
 
 Do not include long descriptions unless the user asks.
