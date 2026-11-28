@@ -9,10 +9,10 @@ flowchart LR
     A[Install Skill] --> B[Upload Resume]
     B --> C[Set Preferences]
     C --> D[Excel Tracker Created]
-    D --> E[/jobsearch]
-    E --> F[Find & Score Jobs]
+    D --> E["/jobsearch"]
+    E --> F[Find and Score Jobs]
     F --> G[Update Excel]
-    G -. Next search .-> E
+    G -.->|Next search| E
     H[Update Preferences] -.-> E
 ```
 
